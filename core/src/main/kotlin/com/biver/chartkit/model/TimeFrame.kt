@@ -5,6 +5,7 @@ package com.biver.chartkit.model
  */
 enum class TimeFrame(val millis: Long) {
     M1(60_000L),
+    M3(180_000L),
     M5(300_000L),
     M15(900_000L),
     M30(1_800_000L),

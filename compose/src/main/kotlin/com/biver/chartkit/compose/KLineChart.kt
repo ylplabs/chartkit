@@ -10,7 +10,8 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateCentroid
@@ -19,58 +20,53 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.produceState
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.biver.chartkit.indicator.Indicator
 import com.biver.chartkit.indicator.IndicatorSeries
 import com.biver.chartkit.indicator.LineStyle
 import com.biver.chartkit.model.Candle
-import com.biver.chartkit.model.TimeFrame
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -545,7 +541,9 @@ fun KLineChart(
             }
         } else {
             // 蜡烛（按 revLast 从左往右展开）
+            val cornerRadiusPx = with(density) { dims.candleCornerRadius.toPx() }
             val bodyW = cw * (1f - dims.candleGapRatio)
+            val actualCorner = (bodyW * 0.35f).coerceAtMost(cornerRadiusPx)
             for (i in firstIdx..revLast) {
                 val c = candles[i]
                 val x = centerX(i)
@@ -553,7 +551,12 @@ fun KLineChart(
                 val top = min(mainY(c.open), mainY(c.close))
                 val bot = max(mainY(c.open), mainY(c.close))
                 drawLine(color, Offset(x, mainY(c.high)), Offset(x, mainY(c.low)), 1.2f)
-                drawRect(color, Offset(x - bodyW / 2f, top), androidx.compose.ui.geometry.Size(bodyW, max(1f, bot - top)))
+                drawRoundRect(
+                    color = color,
+                    topLeft = Offset(x - bodyW / 2f, top),
+                    size = Size(bodyW, max(1f, bot - top)),
+                    cornerRadius = CornerRadius(actualCorner, actualCorner)
+                )
             }
             // 主指标线（SAR 等散点用 Points 风格画圆点）
             mainSeries.forEach { s ->
@@ -599,8 +602,8 @@ fun KLineChart(
                     drawRoundRect(
                         color,
                         Offset(x - bw / 2f, badgeTop),
-                        androidx.compose.ui.geometry.Size(bw, bh),
-                        androidx.compose.ui.geometry.CornerRadius(corner, corner),
+                        Size(bw, bh),
+                        CornerRadius(corner, corner),
                     )
                     drawPath(tri, color)
                     val glyph = if (m.isBuy) "B" else "S"
@@ -651,7 +654,7 @@ fun KLineChart(
                 val c = candles[i]
                 val h = (c.volume / vMax * (volBottom - volTop)).toFloat()
                 val color = (if (c.isBullish) up else down).copy(alpha = theme.volumeUpAlpha)
-                drawRect(color, Offset(centerX(i) - bodyW / 2f, volBottom - h), androidx.compose.ui.geometry.Size(bodyW, h))
+                drawRect(color, Offset(centerX(i) - bodyW / 2f, volBottom - h), Size(bodyW, h))
             }
             // 右轴量纲刻度（顶=峰值，底=0），右对齐贴右轴
             val vMaxStr = abbrevNum(vMax)
@@ -703,7 +706,9 @@ fun KLineChart(
                             val v = line.values.getOrNull(i) ?: continue
                             val y = subY(v)
                             val color = (if (v >= 0) up else down).copy(alpha = 0.8f)
-                            drawRect(color, Offset(centerX(i) - bodyW / 2f, min(zeroY, y)), androidx.compose.ui.geometry.Size(bodyW, abs(y - zeroY)))
+                            drawRect(color, Offset(centerX(i) - bodyW / 2f, min(zeroY, y)),
+                                Size(bodyW, abs(y - zeroY))
+                            )
                         }
                     } else if (line.style == LineStyle.Points) {
                         val col = theme.indicatorColors[li % theme.indicatorColors.size]
@@ -727,7 +732,7 @@ fun KLineChart(
         }
 
         // —— 底部时间轴作为独立层：先用背景盖住可能溢出到此区域的内容（副图收缩瞬间），再画时间 ——
-        drawRect(theme.background, Offset(0f, chartH), androidx.compose.ui.geometry.Size(size.width, size.height - chartH))
+        drawRect(theme.background, Offset(0f, chartH), Size(size.width, size.height - chartH))
 
         // —— 时间轴：按像素间距均匀放刻度，锚定到 step 整数倍（拖动时平滑、不挤在一起）——
         run {
