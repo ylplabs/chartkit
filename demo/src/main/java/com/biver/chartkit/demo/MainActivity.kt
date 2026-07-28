@@ -136,7 +136,7 @@ private fun DemoScreen(dark: Boolean, onToggleTheme: () -> Unit) {
                 state = state,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height((320 + 70 * subIndicators.size).dp),
+                    .height((500 + 70 * subIndicators.size).dp),
                 theme = if (dark) ChartTheme.Dark else ChartTheme.Light,
                 upDownColor = UpDownColor.GreenUpRedDown,
                 mainIndicators = mainIndicators,
@@ -145,12 +145,12 @@ private fun DemoScreen(dark: Boolean, onToggleTheme: () -> Unit) {
                 logoAlpha = 0.18f,
             )
 
-            ChipRow("Main (overlay)", MAIN_OPTIONS, selected = { it in mainSel }) {
-                if (it in mainSel) mainSel.remove(it) else mainSel.add(it)
-            }
-            ChipRow("Sub-panes", SUB_OPTIONS, selected = { it in subs }) {
-                if (it in subs) subs.remove(it) else subs.add(it)
-            }
+//            ChipRow("Main (overlay)", MAIN_OPTIONS, selected = { it in mainSel }) {
+//                if (it in mainSel) mainSel.remove(it) else mainSel.add(it)
+//            }
+//            ChipRow("Sub-panes", SUB_OPTIONS, selected = { it in subs }) {
+//                if (it in subs) subs.remove(it) else subs.add(it)
+//            }
         }
     }
 }

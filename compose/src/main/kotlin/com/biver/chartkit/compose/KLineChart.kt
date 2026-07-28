@@ -543,7 +543,7 @@ fun KLineChart(
             // 蜡烛（按 revLast 从左往右展开）
             val cornerRadiusPx = with(density) { dims.candleCornerRadius.toPx() }
             val bodyW = cw * (1f - dims.candleGapRatio)
-            val actualCorner = (bodyW * 0.35f).coerceAtMost(cornerRadiusPx)
+            val actualCorner = (bodyW * 0.6f).coerceAtMost(cornerRadiusPx)
             for (i in firstIdx..revLast) {
                 val c = candles[i]
                 val x = centerX(i)
