@@ -73,14 +73,14 @@ publishing {
                 }
                 developers {
                     developer {
-                        id.set("ccBiver")
-                        name.set("ccBiver")
+                        id.set("yosmellopez")
+                        name.set("Yosme Lopez")
                     }
                 }
                 scm {
                     url.set("https://github.com/ylplabs/chartkit")
                     connection.set("scm:git:https://github.com/ylplabs/chartkit.git")
-                    developerConnection.set("scm:git:ssh://git@github.com/ccBiver/chartkit.git")
+                    developerConnection.set("scm:git:ssh://git@github.com/ylplabs/chartkit.git")
                 }
             }
         }
