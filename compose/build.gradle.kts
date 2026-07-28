@@ -64,7 +64,7 @@ publishing {
             pom {
                 name.set("chartkit-compose")
                 description.set("Jetpack Compose K-line (candlestick) chart: pure-Canvas rendering, indicators, crosshair, trade marks, skeleton and animations.")
-                url.set("https://github.com/ccBiver/chartkit")
+                url.set("https://github.com/ylplabs/chartkit")
                 licenses {
                     license {
                         name.set("MIT License")
@@ -78,8 +78,8 @@ publishing {
                     }
                 }
                 scm {
-                    url.set("https://github.com/ccBiver/chartkit")
-                    connection.set("scm:git:https://github.com/ccBiver/chartkit.git")
+                    url.set("https://github.com/ylplabs/chartkit")
+                    connection.set("scm:git:https://github.com/ylplabs/chartkit.git")
                     developerConnection.set("scm:git:ssh://git@github.com/ccBiver/chartkit.git")
                 }
             }

@@ -1,4 +1,3 @@
-import com.vanniktech.maven.publish.SonatypeHost
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -12,7 +11,7 @@ plugins {
     // Gradle Module Metadata + android AAR + desktop jar + iosX64/iosArm64/iosSimulatorArm64 klibs),
     // signs all artifacts, and uploads to the Sonatype Central Portal. JitPack (Linux-only builders)
     // structurally cannot produce Apple klibs, so it is NOT used for :kmp.
-    id("com.vanniktech.maven.publish") version "0.30.0"
+    id("maven-publish")
 }
 
 // Compose Multiplatform variant of chartkit (Android + iOS + Desktop), published as `chartkit-kmp`.
@@ -21,7 +20,7 @@ plugins {
 //
 // Maven Central namespace: io.github.ccbiver (verifiable via the ccBiver GitHub account). The legacy
 // JitPack coordinate (com.github.ccBiver.chartkit) cannot serve iOS klibs, so :kmp moves to Central.
-group = "io.github.ccbiver"
+group = "com.github.ylplabs"
 version = rootProject.extra["chartkitVersion"] as String
 
 kotlin {
@@ -94,35 +93,29 @@ android {
 //   ORG_GRADLE_PROJECT_mavenCentralUsername / ...Password  → Central Portal token (user/pass)
 //   ORG_GRADLE_PROJECT_signingInMemoryKey / ...KeyPassword → ASCII-armored GPG secret key
 // Publish with:  ./gradlew :kmp:publishAndReleaseToMavenCentral --no-configuration-cache
-mavenPublishing {
-    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
-    // Sign only when a GPG key is actually available (set via ORG_GRADLE_PROJECT_signingInMemoryKey
-    // or -PsigningInMemoryKey). Maven Central requires signatures, so the real publish always signs;
-    // local `publishToMavenLocal` runs key-free for quick verification.
-    if (project.findProperty("signingInMemoryKey") != null) {
-        signAllPublications()
-    }
-    coordinates(group.toString(), "chartkit-kmp", version.toString())
-    pom {
-        name.set("chartkit-kmp")
-        description.set("Compose Multiplatform K-line (candlestick) chart for Android/iOS/Desktop: pure-Canvas rendering, indicators, crosshair, trade marks, skeleton and animations.")
-        url.set("https://github.com/ccBiver/chartkit")
-        licenses {
-            license {
-                name.set("MIT License")
-                url.set("https://opensource.org/licenses/MIT")
+publishing {
+    publications {
+        // KMP publica automáticamente para todos los targets
+        // Solo necesitamos configurar el POM
+        withType<MavenPublication>().configureEach {
+            pom {
+                name.set("chartkit-kmp")
+                description.set("KMP K-Line chart library — fork with custom improvements")
+                url.set("https://github.com/ylplabs/chartkit")
+
+                licenses {
+                    license {
+                        name.set("MIT License")
+                        url.set("https://opensource.org/licenses/MIT")
+                    }
+                }
+                developers {
+                    developer {
+                        id.set("yosmellopez")
+                        name.set("Yosmel López")
+                    }
+                }
             }
-        }
-        developers {
-            developer {
-                id.set("ccBiver")
-                name.set("ccBiver")
-            }
-        }
-        scm {
-            url.set("https://github.com/ccBiver/chartkit")
-            connection.set("scm:git:https://github.com/ccBiver/chartkit.git")
-            developerConnection.set("scm:git:ssh://git@github.com/ccBiver/chartkit.git")
         }
     }
 }
