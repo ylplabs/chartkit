@@ -3,10 +3,11 @@ package com.biver.chartkit.compose
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.biver.chartkit.model.TimeFrame
+import com.biver.chartkit.compose.ChartTheme.Companion.Dark
+import com.biver.chartkit.compose.ChartTheme.Companion.Light
 
 /** 蜡烛/折线模式。 */
 enum class ChartMode { Candle, TimeLine }
@@ -21,6 +22,7 @@ data class ChartDims(
     val candleMaxWidth: Dp = 30.dp,
     val candleDefaultWidth: Dp = 8.dp,
     val candleGapRatio: Float = 0.25f,   // 间隙占单根宽度比例
+    val candleCornerRadius: Dp = 12.dp,
     val axisTextSize: TextUnit = 10.sp,
     val legendTextSize: TextUnit = 11.sp,
     val rightAxisWidth: Dp = 46.dp,      // 右侧价格刻度留白

@@ -45,6 +45,7 @@ import com.biver.chartkit.model.Candle
 import com.biver.chartkit.model.TimeFrame
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 /** 跨端共享的 demo 界面（Android / iOS / Desktop 同一份）。 */
 @Composable
@@ -71,7 +72,7 @@ private fun DemoScreen(dark: Boolean, onToggleTheme: () -> Unit) {
     val candles = remember(timeFrame) { sampleCandles(intervalMs = timeFrame.millis) }
     val state = rememberKLineChartState(timeFrame = timeFrame)
     LaunchedEffect(candles) {
-        delay(1500)   // 首次加载延迟，先让骨架屏露脸
+        delay(500.milliseconds)   // 首次加载延迟，先让骨架屏露脸
         state.applyUpdate(KLineUpdate.RESET, candles)
     }
 
