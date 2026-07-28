@@ -3,6 +3,7 @@ package com.biver.chartkit.demo
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
@@ -33,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import com.biver.chartkit.demo.R
 import androidx.compose.ui.unit.dp
 import com.biver.chartkit.compose.ChartTheme
 import com.biver.chartkit.compose.KLineChart
@@ -53,6 +52,7 @@ import com.biver.chartkit.model.Candle
 import com.biver.chartkit.model.TimeFrame
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -67,7 +67,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private val TIMEFRAMES = listOf(
-    "1m" to TimeFrame.M1, "5m" to TimeFrame.M5, "15m" to TimeFrame.M15,
+    "1m" to TimeFrame.M1, "3m" to TimeFrame.M3, "5m" to TimeFrame.M5, "15m" to TimeFrame.M15,
     "1H" to TimeFrame.H1, "1D" to TimeFrame.D1,
 )
 private val MAIN_OPTIONS = listOf("MA", "EMA", "BOLL", "SAR")
@@ -83,7 +83,7 @@ private fun DemoScreen(dark: Boolean, onToggleTheme: () -> Unit) {
     val candles = remember(timeFrame) { sampleCandles(intervalMs = timeFrame.millis) }
     val state = rememberKLineChartState(timeFrame = timeFrame)
     LaunchedEffect(candles) {
-        delay(1500)   // 首次加载延迟，先让骨架屏露脸
+        delay(1500.milliseconds)   // 首次加载延迟，先让骨架屏露脸
         state.applyUpdate(KLineUpdate.RESET, candles)
     }
 
@@ -125,7 +125,10 @@ private fun DemoScreen(dark: Boolean, onToggleTheme: () -> Unit) {
                 Button(onClick = onToggleTheme) { Text(if (dark) "Light" else "Dark") }
             }
 
-            ChipRow("Timeframe", TIMEFRAMES.map { it.first }, selected = { it == currentTfLabel(timeFrame) }) { label ->
+            ChipRow(
+                "Timeframe",
+                TIMEFRAMES.map { it.first },
+                selected = { it == currentTfLabel(timeFrame) }) { label ->
                 timeFrame = TIMEFRAMES.first { it.first == label }.second
             }
 
@@ -161,7 +164,11 @@ private fun ChipRow(
     selected: (String) -> Boolean,
     onToggle: (String) -> Unit,
 ) {
-    Text(title, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 12.dp))
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        modifier = Modifier.padding(start = 12.dp)
+    )
     Row(
         modifier = Modifier
             .fillMaxWidth()
